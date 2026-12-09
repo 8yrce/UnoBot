@@ -16,7 +16,7 @@ sys.path.insert(0, str(repo_root))
 
 from utils.cv.determine_primary_color import k_means_primary_color
 
-def add_color_to_annotations(annotation_path: str):
+def add_color_to_annotations(annotation_path: str, debug: bool = False):
     """
     Take in annotation path, read in annotation_coco.json, for each index open associated image,
     ,{"id":167,"image_id":358,"category_id":10,"bbox":[283,228,31,35.5],"area":1100.5,"segmentation":[],"iscrowd":0}]}
@@ -31,9 +31,12 @@ def add_color_to_annotations(annotation_path: str):
     """
     # Open the annotation_coco.json
     annotation_json = None
-    with open(os.path.join(annotation_path,"_annotations.coco.json")) as acj:
-              annotation_json = json.load(acj)
-    print(annotation_json)
+    try:
+        with open(os.path.join(annotation_path,"_annotations.coco.json")) as acj:
+            annotation_json = json.load(acj)
+    except FileNotFoundError:
+        print("Unable to find annotation file, exiting")
+        exit(1)
 
     image_id_to_meta = {}
     # Go through annotations, grab all detections per each image id, organize into dict of image_id to meta
@@ -56,14 +59,21 @@ def add_color_to_annotations(annotation_path: str):
             annotations = image_id_to_meta[image_id]
             # For each annotation, grab crop and determine color, update annotation to include that info
             for annotation in annotations:
-                crop_bbox = annotation['bbox']
-                image_crop = loaded_image[ int(crop_bbox[0]):int(crop_bbox[0]+crop_bbox[2]), int(crop_bbox[1]):int(crop_bbox[1]+crop_bbox[3]) ]
+                annotation_bbox = annotation['bbox']
+                crop_bbox_x1, crop_bbox_y1 = int(annotation_bbox[0]), int(annotation_bbox[1])
+                crop_bbox_x2, crop_bbox_y2 = int(annotation_bbox[0]+annotation_bbox[2]), int(annotation_bbox[1]+annotation_bbox[3])
+
+                image_crop = loaded_image[crop_bbox_y1:crop_bbox_y2, crop_bbox_x1:crop_bbox_x2]
                 primary_color = k_means_primary_color(image_crop=image_crop)
+
+                if debug:
+                    # Visualize bbox on full image
+                    cv2.rectangle(loaded_image, (crop_bbox_x1, crop_bbox_y1), (crop_bbox_x2, crop_bbox_y2), (int(primary_color[0]), int(primary_color[1]), int(primary_color[2])))
+                    cv2.imshow("loaded image with crop bbox", loaded_image)
+                    cv2.waitKey(0)
 
         except Exception as e:
             print(f"Error loading image {image_id} at path {image_path}: {e}")
 
 if __name__ == "__main__":
-    import os
-    
-    add_color_to_annotations(annotation_path="/home/byrce/workspace/byrce/UnoBot/data/uno.v1i.coco/valid")
+    add_color_to_annotations(annotation_path="/home/byrce/workspace/byrce/UnoBot/data/uno.v1i.coco/valid", debug=True)
