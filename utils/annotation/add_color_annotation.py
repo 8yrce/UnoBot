@@ -14,7 +14,7 @@ from pathlib import Path
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root))
 
-from utils.cv.determine_primary_color import k_means_primary_color
+from utils.cv.determine_primary_color import k_means_primary_color, color_values_to_color_name
 
 def add_color_to_annotations(annotation_path: str, debug: bool = False):
     """
@@ -65,8 +65,9 @@ def add_color_to_annotations(annotation_path: str, debug: bool = False):
 
                 image_crop = loaded_image[crop_bbox_y1:crop_bbox_y2, crop_bbox_x1:crop_bbox_x2]
                 primary_color = k_means_primary_color(image_crop=image_crop)
-
+                primary_color_name = color_values_to_color_name(color_values=primary_color)
                 if debug:
+                    print(primary_color_name)
                     # Visualize bbox on full image
                     cv2.rectangle(loaded_image, (crop_bbox_x1, crop_bbox_y1), (crop_bbox_x2, crop_bbox_y2), (int(primary_color[0]), int(primary_color[1]), int(primary_color[2])))
                     cv2.imshow("loaded image with crop bbox", loaded_image)
