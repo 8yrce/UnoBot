@@ -17,10 +17,10 @@ Basic operation:
 
 Basic components:
 1. Prompt for turn: Visual||Audio ( so UnoBot knows when to run )
-2. Determine current card numbers / colors
-3. Determine played card number / color
-4. Select move ( play card(s) || pull card(s) )
-
+2. Determine current card numbers / colors && Determine played card number / color
+3. Select move ( play card(s) || pull card(s) )
+4. Basic UI to display move
+5. Testing / CI-CD
 
 Dissection of components:
 1. Prompting:
@@ -55,6 +55,14 @@ Dissection of components:
 4. UI:
   - Setup basic interface for using Uno Bot
 
+5. Testing:
+  A: Setup tests to confirm Uno Bot is working
+    - Example of decoding a card into color / number ( using both traditional / AI methods )
+    - Example making a play ( ensure play is valid )
+  B: Configure CI-CD tests 
+    - On github setup CI-CD builds ( so we don't break any features / make Uno Bot worse over time )
+     
+
 Broken out for branching:
 UB-0: Initial upload of unobot dev plans, folder structures, READMEs
 UB-1A: Setup manual prompting pipeline
@@ -64,3 +72,4 @@ UB-2B: AI enabled card color / number matching
 UB-3A: Traditional next move
 UB-3B: AI next move (LLM)
 UB-4: Basic UI
+UB-5
