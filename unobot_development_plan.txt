@@ -36,7 +36,7 @@ Dissection of components:
     - Extracting the corner number area
 	- OCR for number
 	- Histogram analysis ( - white area of number? ) for color
-  B: ML
+  B: AI
     - Add annotation label of card color to Uno dataset
     - RTDETR / Resnet PyTorch model retrains using updated dataset
     - Pass input images through model, outputs identified cards ( colors / numbers )
@@ -46,12 +46,21 @@ Dissection of components:
     - Match a color or a number to the played card.
     - If no match, use a special card ( skip, +2, +4, wild )
     - Else, draw card
-  B: ML:
+  B: AI:
     - Append instructions to Uno into LLM ( Llamma hosted? ) on startup
     - Append standard input/output instructions to LLM ( input of cards in hand, played card ), returns move to make, draw or card in hand to play (<$MOVE> (draw||card_number,card_color))
     - Pass current hand and played card into LLM
     - Use input to inform next state of gameplay
 
+4. UI:
+  - Setup basic interface for using Uno Bot
+
 Broken out for branching:
 UB-0: Initial upload of unobot dev plans, folder structures, READMEs
-UB-1: 
+UB-1A: Setup manual prompting pipeline
+UB-1B: Setup voice prompting pipeline
+UB-2A: Traditional card color / number matching
+UB-2B: AI enabled card color / number matching
+UB-3A: Traditional next move
+UB-3B: AI next move (LLM)
+UB-4: Basic UI
