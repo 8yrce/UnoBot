@@ -1,0 +1,76 @@
+Goal: To create a 'bot' that can play Uno with you.
+
+Assumptions:
+1. PC will have adequate hardware to run basic torch models
+2. PC will have a webcam ( of size min 1920x1080 ) with a clear view of the playing cards ( at least half of each card )
+3. Cards will be traditionally colored and numbered
+4. Standard rules will apply
+
+
+Basic operation:
+0. User starts UnoBot.
+1. User deals UnoBot a hand, ensuring camera is able to see it's cards and the played card. 
+2. UnoBot will select a move, either playing or picking up card(s).
+3. User will execute UnoBots move.
+4. User will continue to play normally, when it's UnoBots turn either check screen or prompt 'Hey UnoBot' for an audible read of requested move.
+
+
+Basic components:
+1. Prompt for turn: Visual||Audio ( so UnoBot knows when to run )
+2. Determine current card numbers / colors && Determine played card number / color
+3. Select move ( play card(s) || pull card(s) )
+4. Basic UI to display move
+5. Testing / CI-CD
+
+Dissection of components:
+1. Prompting:
+  A: Voice
+	- SpeechToText library loaded
+	- Microphone scanning for prompt phrase, 'UnoBot Go'
+  B: Manual
+	- Loop hangs pending input from keyboard
+
+2. Figuring card color / number:
+  A: Traditionally
+    - Finding the card ( rect / hough lines )
+    - Extracting the corner number area
+	- OCR for number
+	- Histogram analysis ( - white area of number? ) for color
+  B: AI
+    - Add annotation label of card color to Uno dataset
+    - RTDETR / Resnet PyTorch model retrains using updated dataset
+    - Pass input images through model, outputs identified cards ( colors / numbers )
+
+3. Figuring out moves:
+  A: Traditional
+    - Match a color or a number to the played card.
+    - If no match, use a special card ( skip, +2, +4, wild )
+    - Else, draw card
+  B: AI:
+    - Append instructions to Uno into LLM ( Llamma hosted? ) on startup
+    - Append standard input/output instructions to LLM ( input of cards in hand, played card ), returns move to make, draw or card in hand to play (<$MOVE> (draw||card_number,card_color))
+    - Pass current hand and played card into LLM
+    - Use input to inform next state of gameplay
+
+4. UI:
+  - Setup basic interface for using Uno Bot
+
+5. Testing:
+  A: Setup tests to confirm Uno Bot is working
+    - Example of decoding a card into color / number ( using both traditional / AI methods )
+    - Example making a play ( ensure play is valid )
+  B: Configure CI-CD tests 
+    - On github setup CI-CD builds ( so we don't break any features / make Uno Bot worse over time )
+     
+
+Broken out for branching:
+UB-0: Initial upload of unobot dev plans, folder structures, READMEs
+UB-1A: Setup manual prompting pipeline
+UB-1B: Setup voice prompting pipeline
+UB-2A: Traditional card color / number matching
+UB-2B: AI enabled card color / number matching
+UB-3A: Traditional next move
+UB-3B: AI next move (LLM)
+UB-4: Basic UI
+UB-5A: Basic UnoBot testing
+UB-5B: Github CI-CD pipeline
