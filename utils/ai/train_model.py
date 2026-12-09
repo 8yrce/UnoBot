@@ -5,7 +5,8 @@ Author: 8yrce
 Created: 12/9/26
 """
 
-# import torch
+import torch
+from transformers import RTDeterImageProcessor, RTDetrV2ForObjectDetection
 
 # TODO call out to rtdetr models for import
 
