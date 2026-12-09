@@ -7,15 +7,28 @@ Created: 12/8/26
 
 class UnoBot:
 	def __init__(self, ai_mode: bool = False):
-		pass
+		"""
+		Params: 
+		ai_mode: bool = Do we want to run an AI model to play against (true) or use traditional CV (false)? 
+		"""
+		self.ai_mode = ai_mode
 
 	def _take_turn(self):
-		pass
+		move = None # TODO make an enum for this
+		# Grab images of playing field
+		# If AI mode, call out to the model to get a response
+		if self.ai_mode:
+			pass
+		# Else, run traditional CV
+		else:
+			pass
+		# Return results
+
 
 	def start_bot(self):
-	"""
-	Let Uno Bot loose!
-	"""
+		"""
+		Let Uno Bot loose!
+		"""
 		# TODO, create initial pipeline for processing Uno gameplay ( and listening to use for a prompt )
 		print("Starting Uno Bot!")
 
