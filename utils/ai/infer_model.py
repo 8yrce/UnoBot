@@ -4,3 +4,11 @@ infer_model.py
 Author: 8yrce
 Created: 12/9/26
 """
+
+# Import torch
+
+# TODO, take in input arg for what model to load ( path: str )
+
+# Pass image data through model
+
+# Parse and return back output move
