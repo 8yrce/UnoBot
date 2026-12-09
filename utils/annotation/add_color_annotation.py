@@ -5,8 +5,16 @@ Author: 8yrce
 Created: 12/9/26
 """
 
+import cv2
 import os
+import sys
 import json
+from pathlib import Path
+# Update python path so this can import normally
+repo_root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(repo_root))
+
+from utils.cv.determine_primary_color import k_means_primary_color
 
 def add_color_to_annotations(annotation_path: str):
     """
@@ -33,9 +41,29 @@ def add_color_to_annotations(annotation_path: str):
         image_id = annotation["image_id"]
         if image_id not in image_id_to_meta:
               image_id_to_meta[image_id] = []
-        image_id_to_meta.append(annotation)
+        image_id_to_meta[image_id].append(annotation)
 
     # Using the dict of image id to meta, go through annotation images, open, crop, and determine primary color
+    for image in annotation_json['images']:
+        image_id = image['id']
+        image_path = image['file_name']
+
+        try:
+            # Load the image
+            loaded_image = cv2.imread(os.path.join(annotation_path, image_path))
+
+            # Grab annotation meta from image_id_to_meta
+            annotations = image_id_to_meta[image_id]
+            # For each annotation, grab crop and determine color, update annotation to include that info
+            for annotation in annotations:
+                crop_bbox = annotation['bbox']
+                image_crop = loaded_image[ int(crop_bbox[0]):int(crop_bbox[0]+crop_bbox[2]), int(crop_bbox[1]):int(crop_bbox[1]+crop_bbox[3]) ]
+                primary_color = k_means_primary_color(image_crop=image_crop)
+
+        except Exception as e:
+            print(f"Error loading image {image_id} at path {image_path}: {e}")
 
 if __name__ == "__main__":
+    import os
+    
     add_color_to_annotations(annotation_path="/home/byrce/workspace/byrce/UnoBot/data/uno.v1i.coco/valid")
