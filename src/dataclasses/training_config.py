@@ -14,7 +14,7 @@ class TrainingConfig:
     data_directory: str = "data/uno.v1i.coco"
     annotation_file_name: str = "_annotations.coco.json"
     # Where the best model (by validation loss) is saved
-    output_directory: str = "src/ai/models/rtdetr_v2_r18_uno"
+    output_directory: str = "src/ai/models/rtdetr_v2_r18_uno_1"
     pretrained_model_name: str = "PekingU/rtdetr_v2_r18vd"
 
     batch_size: int = 8
