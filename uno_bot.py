@@ -4,23 +4,25 @@ uno_bot.py
 Author: 8yrce
 Created: 12/8/26
 """
-
-import Path
-from src.ai.rtdetr_model_handler import RtdetrModelHandler
+import cv2
+from pathlib import Path
+from src.ai.card_vision_handler import CardVisionHandler
 from src.dataclasses.run_config import RunConfig
 from src.cv.camera_input import CameraInput
+from src.ai.model_output_to_name import model_output_to_name
 
 class UnoBot:
-	def __init__(self, ai_mode: bool = True, input_device_path: str = None):
+	def __init__(self, ai_mode: bool = True, input_device_path: str = None, debug: bool = False):
 		"""
 		PARAMS: 
 			ai_mode: bool = Do we want to run an AI model to play against (true) or use traditional CV (false)? 
 		"""
+		self.debug = debug
 		self.ai_mode = ai_mode
 		self.vision_handler = CameraInput(device_path=input_device_path) if input_device_path is not None else CameraInput()
-		self.inference_handler = None
+		self.card_vision_handler = None
 		if self.ai_mode:
-			self.inference_handler = RtdetrModelHandler(model_path=RunConfig.model_directory)
+			self.card_vision_handler = CardVisionHandler(model_path=RunConfig.model_directory)
 		else:
 			pass
 
@@ -33,7 +35,21 @@ class UnoBot:
 			images.append(self.vision_handler.get_frame())
 
 		# Call out to our inference handler with game images
-		outputs = self.inference_handler.infer(image_batch=images)
+		frame_to_card_type_detections = self.card_vision_handler.infer(image_batch=images)
+
+		# TODO display output card type bboxes / class overlay for debug
+		if self.debug:
+			for i,image in enumerate(images):
+				for output in frame_to_card_type_detections[i]:
+					bbox = output.bounding_box_xyxy
+					color = output.card_color
+					cv2.rectangle(image, output, color)
+				cv2.imshow("image", image)
+				cv2.waitKey(0)
+
+		# TODO, get card colors ( or combine into inference_handler )
+
+		# TODO Decode outputs to human readable names
 
 		# Determine move from outputs
 
