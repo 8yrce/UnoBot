@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+import cv2
 import numpy as np
 import torch
 from transformers import RTDetrImageProcessor, RTDetrV2ForObjectDetection
@@ -18,9 +19,9 @@ repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root))
 
 from src.dataclasses.card_detection import CardDetection
+from src.cv.determine_primary_color import get_primary_color_of_image_crop
 
-
-class RtdetrModelHandler:
+class CardVisionHandler:
 	def __init__(self, model_path: str, confidence_threshold: float = 0.5):
 		"""
 		PARAMS:
@@ -39,7 +40,7 @@ class RtdetrModelHandler:
 		self.model.eval()
 
 	@torch.inference_mode()
-	def infer(self, image_batch: list[np.ndarray]) -> list[list[CardDetection]]:
+	def infer(self, image_batch: list[np.ndarray], with_color: bool = True, debug: bool = False) -> list[list[CardDetection]]:
 		"""
 		Handles performing a forward pass through model
 		PARAMS:
@@ -48,7 +49,8 @@ class RtdetrModelHandler:
 			list with one entry per input image, each a list of CardDetection found in that image
 		"""
 		# OpenCV images are BGR, the model was trained on RGB
-		rgb_images = [Image.fromarray(image[:,:,::-1]) for image in image_batch]
+		#rgb_images = [Image.fromarray(image[:,:,::-1]) for image in image_batch]
+		rgb_images = [cv2.cvtColor(image, cv2.COLOR_BGR2RGB) for image in image_batch]
 
 		# Pass image data through model
 		model_inputs = self.image_processor(images=rgb_images, return_tensors="pt").to(self.device)
@@ -62,16 +64,33 @@ class RtdetrModelHandler:
 
 		# Parse into CardDetection objects
 		per_image_detections = []
-		for image_result in per_image_results:
+		for i,image_result in enumerate(per_image_results):
 			image_detections = []
+			image = image_batch[i]
 			for score, label, box in zip(image_result["scores"], image_result["labels"], image_result["boxes"]):
+				box = box.tolist()
+				
+				if with_color:
+					x1 = int(box[0])
+					x2 = max(0,int(box[1]))
+					y1 = int(box[2])
+					y2 = max(0,int(box[3]))
+					#image_crop = image.crop((x1, y2, x2, y2))
+					image_crop = image[y1:y2, x1:x2]
+					card_color = get_primary_color_of_image_crop(image_crop=image_crop)
+					if debug:
+						cv2.imshow("card color crop", image_crop)
+						cv2.waitKey(0)
+
 				category_id = int(label)
 				image_detections.append(CardDetection(
 					card_name=self.model.config.id2label[category_id],
 					category_id=category_id,
 					confidence=float(score),
-					bounding_box_xyxy=tuple(int(coordinate) for coordinate in box.tolist()),
+					bounding_box_xyxy=tuple(int(coordinate) for coordinate in box),
+					card_color=card_color,
 				))
+				
 			per_image_detections.append(image_detections)
 
 		return per_image_detections
@@ -79,8 +98,8 @@ class RtdetrModelHandler:
 
 if __name__ == "__main__":
 	import cv2
-	# Quick check: python src/ai/infer_model.py <model folder> <image path>
-	model_handler = RtdetrModelHandler(model_path=sys.argv[1])
-	image = cv2.imread(sys.argv[2])
-	for card_detection in model_handler.infer([image])[0]:
+	from src.dataclasses.run_config import RunConfig
+	model_handler = CardVisionHandler(model_path=RunConfig.model_directory)
+	image = cv2.imread(RunConfig.example_image_path)
+	for card_detection in model_handler.infer([image], debug=True)[0]:
 		print(card_detection)
