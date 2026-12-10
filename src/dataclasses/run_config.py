@@ -11,8 +11,7 @@ from src.ai.model_output_to_name import model_output_to_name
 @dataclass
 class RunConfig:
     # Where the best model (by validation loss) is saved
-    output_directory: str = "src/ai/models/rtdetr_v2_r18_uno"
-    pretrained_model_name: str = "PekingU/rtdetr_v2_r18vd"
+    model_directory: str = "src/ai/models/rtdetr_v2_r18_uno_0"
 
     # Ouput decoder
     output_decoder: dict = model_output_to_name
