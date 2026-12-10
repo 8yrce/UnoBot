@@ -1,2 +1,3 @@
 .venv/
 data/uno.v1i.coco*
+*.pyc
