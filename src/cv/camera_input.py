@@ -6,7 +6,7 @@ Created: 12/9/26
 """
 
 import cv2
-import Path
+from pathlib import Path
 
 class CameraInput:
     def __init__(self, device_path: str = None):
@@ -38,7 +38,7 @@ class CameraInput:
 
     def get_frame(self):
         """
-        Grab a frame from the connected camera, if fails try to connect again
+        Grab a frame from the connected camera, if fails try to connect again 
         """
         frame = None
         try:
@@ -50,3 +50,11 @@ class CameraInput:
             print("Error grabbing frame: {e}")
 
         return frame
+
+
+if __name__ == "__main__":
+    ci = CameraInput()
+    frames = [ci.get_frame() for i in range(5)]
+    for frame in frames:
+        cv2.imshow("frame", frame)
+        cv2.waitKey(0)
