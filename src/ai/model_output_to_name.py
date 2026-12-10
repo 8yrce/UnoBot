@@ -5,7 +5,7 @@ Author: 8yrce
 Created: 12/9/26
 """
 
-category_id_to_card_name = {
+model_output_to_name = {
     1: "0", 
     2: "1", 
     3: "wild_draw_4", 
