@@ -16,7 +16,7 @@ from transformers import RTDetrImageProcessor, RTDetrV2ForObjectDetection
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root))
 
-from src.ai.model_output_to_name import category_id_to_card_name
+from src.ai.model_output_to_name import model_output_to_name
 from src.ai.uno_coco_dataset import UnoCocoDataset
 from src.dataclasses.training_config import TrainingConfig
 
@@ -70,7 +70,7 @@ def train_rtdetr_uno(training_config: TrainingConfig):
 
     # Load pretrained RT-DETR and swap its 80 COCO classes for our card classes.
     # Model labels match the COCO category ids, so id 0 (Roboflow's unused supercategory) is a placeholder.
-    label_id_to_label_name = {0: "unused", **category_id_to_card_name}
+    label_id_to_label_name = {0: "unused", **model_output_to_name}
     model = RTDetrV2ForObjectDetection.from_pretrained(
         training_config.pretrained_model_name,
         id2label=label_id_to_label_name,
