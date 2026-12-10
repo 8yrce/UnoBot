@@ -78,8 +78,9 @@ class RtdetrModelHandler:
 
 
 if __name__ == "__main__":
+	import cv2
 	# Quick check: python src/ai/infer_model.py <model folder> <image path>
-	model_handler = RtdetrUnoModelHandler(model_path=sys.argv[1])
+	model_handler = RtdetrModelHandler(model_path=sys.argv[1])
 	image = cv2.imread(sys.argv[2])
 	for card_detection in model_handler.infer([image])[0]:
 		print(card_detection)
