@@ -1,3 +1,4 @@
 .venv/
 data/uno.v1i.coco*
 *.pyc
+src/ai/models/
