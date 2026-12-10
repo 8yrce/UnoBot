@@ -16,9 +16,9 @@ from transformers import RTDetrImageProcessor, RTDetrV2ForObjectDetection
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root))
 
-from utils.ai.model_output_to_name import category_id_to_card_name
-from utils.ai.uno_coco_dataset import UnoCocoDataset
-from utils.dataclasses.training_config import TrainingConfig
+from src.ai.model_output_to_name import category_id_to_card_name
+from src.ai.uno_coco_dataset import UnoCocoDataset
+from src.dataclasses.training_config import TrainingConfig
 
 
 def run_one_epoch(model, data_loader: DataLoader, device: torch.device, optimizer=None) -> float:

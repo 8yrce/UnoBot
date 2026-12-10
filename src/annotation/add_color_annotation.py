@@ -14,7 +14,7 @@ from pathlib import Path
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root))
 
-from utils.cv.determine_primary_color import k_means_primary_color, color_values_to_color_name
+from src.ai.cv.determine_primary_color import k_means_primary_color, color_values_to_color_name
 
 def add_color_to_annotations(annotation_path: str, debug: bool = False):
     """
