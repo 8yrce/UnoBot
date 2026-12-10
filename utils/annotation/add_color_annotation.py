@@ -31,8 +31,9 @@ def add_color_to_annotations(annotation_path: str, debug: bool = False):
     """
     # Open the annotation_coco.json
     annotation_json = None
+    annotation_path = Path(annotation_path)
     try:
-        with open(os.path.join(annotation_path,"_annotations.coco.json")) as acj:
+        with open(annotation_path / "_annotations.coco.json") as acj:
             annotation_json = json.load(acj)
     except FileNotFoundError:
         print("Unable to find annotation file, exiting")
@@ -53,7 +54,7 @@ def add_color_to_annotations(annotation_path: str, debug: bool = False):
 
         try:
             # Load the image
-            loaded_image = cv2.imread(os.path.join(annotation_path, image_path))
+            loaded_image = cv2.imread(annotation_path / image_path)
 
             # Grab annotation meta from image_id_to_meta
             annotations = image_id_to_meta[image_id]
@@ -72,6 +73,8 @@ def add_color_to_annotations(annotation_path: str, debug: bool = False):
                     cv2.rectangle(loaded_image, (crop_bbox_x1, crop_bbox_y1), (crop_bbox_x2, crop_bbox_y2), (int(primary_color[0]), int(primary_color[1]), int(primary_color[2])))
                     cv2.imshow("loaded image with crop bbox", loaded_image)
                     cv2.waitKey(0)
+
+                # TODO Add color name into the annotation
 
         except Exception as e:
             print(f"Error loading image {image_id} at path {image_path}: {e}")
