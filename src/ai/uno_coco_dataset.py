@@ -16,15 +16,14 @@ from torch.utils.data import Dataset
 
 class UnoCocoDataset(Dataset):
     """
-    Reads one split folder containing images + a COCO json file.
-    Extra keys on annotations (e.g. "attributes": {"color": ...}) are ignored, so color-annotated files work too.
+    Reads one split folder containing images and a COCO json file.
     """
 
     def __init__(self, split_directory: str, image_processor, annotation_file_name: str = "_annotations.coco.json"):
         """
         PARAMS:
             split_directory: str = folder holding the images and the COCO json (e.g. data/uno.v1i.coco/train)
-            image_processor: RTDetrImageProcessor used to resize / normalize images and convert boxes
+            image_processor: RTDetrImageProcessor = used to resize / normalize images and convert boxes
             annotation_file_name: str = name of the COCO json inside split_directory
         """
         self.split_directory = Path(split_directory)
@@ -47,8 +46,11 @@ class UnoCocoDataset(Dataset):
     def __getitem__(self, index: int) -> dict:
         image_id = self.image_ids[index]
         image_meta = self.image_id_to_image_meta[image_id]
-        image = Image.open(self.split_directory / image_meta["file_name"]).convert("RGB")
-
+        try:
+            image = Image.open(self.split_directory / image_meta["file_name"]).convert("RGB")
+        except Exception as e:
+            print(f"Error retrieving image: {e}")
+            
         # The processor takes COCO-format targets directly and converts boxes to normalized (cx, cy, w, h)
         coco_target = {"image_id": image_id, "annotations": self.image_id_to_annotations[image_id]}
         processed = self.image_processor(images=image, annotations=coco_target, return_tensors="pt")
