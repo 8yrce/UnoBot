@@ -48,7 +48,7 @@ class RtdetrModelHandler:
 			list with one entry per input image, each a list of CardDetection found in that image
 		"""
 		# OpenCV images are BGR, the model was trained on RGB
-		rgb_images = [Image(image).convert('RGB') for image in image_batch]
+		rgb_images = [Image.fromarray(image[:,:,::-1]) for image in image_batch]
 
 		# Pass image data through model
 		model_inputs = self.image_processor(images=rgb_images, return_tensors="pt").to(self.device)
