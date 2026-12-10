@@ -30,8 +30,7 @@ COLOR_NAME_TO_HUE_CENTER = {
     "blue": 110,
 }
 
-
-def k_means_primary_color(image_crop: np.ndarray,
+def _k_means_primary_color(image_crop: np.ndarray,
                           colored_minimum_saturation: int = COLORED_MINIMUM_SATURATION,
                           dark_maximum_value: int = DARK_MAXIMUM_VALUE,
                           black_card_minimum_dark_fraction: float = BLACK_CARD_MINIMUM_DARK_FRACTION):
@@ -76,7 +75,7 @@ def k_means_primary_color(image_crop: np.ndarray,
     return primary_color
 
 
-def color_values_to_color_name(color_values: list,
+def _color_values_to_color_name(color_values: list,
                                black_maximum_value: int = BLACK_MAXIMUM_VALUE,
                                black_maximum_saturation: int = BLACK_MAXIMUM_SATURATION) -> str:
     """
@@ -113,3 +112,6 @@ def color_values_to_color_name(color_values: list,
             closest_color_name = color_name
 
     return closest_color_name
+
+def get_primary_color_of_image_crop(image_crop: np.ndarray):
+    return _color_values_to_color_name(_k_means_primary_color(image_crop=image_crop))
