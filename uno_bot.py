@@ -6,7 +6,7 @@ Created: 12/8/26
 """
 import cv2
 from pathlib import Path
-from src.ai.card_vision_handler import CardVisionHandler
+from src.card_vision_handler import CardVisionHandler
 from src.dataclasses.run_config import RunConfig
 from src.cv.camera_input import CameraInput
 from src.ai.model_output_to_name import model_output_to_name
@@ -47,11 +47,10 @@ class UnoBot:
 				cv2.imshow("image", image)
 				cv2.waitKey(0)
 
-		# TODO, get card colors ( or combine into inference_handler )
-
-		# TODO Decode outputs to human readable names
-
 		# Determine move from outputs
+
+		# TODO Decode outputs to human readable names before printing
+
 
 		# Return resulting move
 		return move
