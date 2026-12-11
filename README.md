@@ -5,3 +5,6 @@ To get started:
 1. Connect camera ( or ensure webcam is working )
 2. python3 uno_bot.py
 3. Play with Uno Bot!
+
+Testing:
+Running `python3 src/ai/card_vision_handler.py` will run checks to ensure the card number and color logic is working as intended
