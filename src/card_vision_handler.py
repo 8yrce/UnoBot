@@ -15,7 +15,7 @@ import torch
 from transformers import RTDetrImageProcessor, RTDetrV2ForObjectDetection
 
 # Update python path so this can import normally when run directly
-repo_root = Path(__file__).resolve().parents[2]
+repo_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(repo_root))
 
 from src.dataclasses.card_detection import CardDetection
@@ -100,6 +100,17 @@ if __name__ == "__main__":
 	import cv2
 	from src.dataclasses.run_config import RunConfig
 	model_handler = CardVisionHandler(model_path=RunConfig.model_directory)
+	
 	image = cv2.imread(RunConfig.example_image_path)
+	ground_truth_list = RunConfig.example_image_card_and_color
+	total_ground_truths = len(ground_truth_list)
 	for card_detection in model_handler.infer([image], debug=True)[0]:
 		print(card_detection)
+		to_pop = None
+		# Check against expected outputs
+		for i, (card_name,card_color)  in enumerate(ground_truth_list):
+			if card_detection.card_name == card_name and card_detection.card_color == card_color:
+				to_pop = i
+				break
+		ground_truth_list.pop(i)
+	print(f"{total_ground_truths - len(ground_truth_list)}/{total_ground_truths} tests passed for image")
