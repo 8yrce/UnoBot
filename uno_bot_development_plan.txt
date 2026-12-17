@@ -71,6 +71,7 @@ UB-2A: Traditional card color / number matching
 UB-2B: AI enabled card color / number matching
 UB-3A: Traditional next move
 UB-3B: AI next move (LLM)
+UB-3C: VLM next move ( vision directly outputs play instructions )
 UB-4: Basic UI
 UB-5A: Basic UnoBot testing
 UB-5B: Github CI-CD pipeline

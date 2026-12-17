@@ -4,18 +4,62 @@ uno_bot.py
 Author: 8yrce
 Created: 12/8/26
 """
+import cv2
+from pathlib import Path
+from src.card_vision_handler import CardVisionHandler
+from src.dataclasses.run_config import RunConfig
+from src.cv.camera_input import CameraInput
+from src.ai.model_output_to_name import model_output_to_name
 
 class UnoBot:
-	def __init__(self, ai_mode: bool = False):
-		pass
+	def __init__(self, ai_mode: bool = True, input_device_path: str = None, debug: bool = False):
+		"""
+		PARAMS: 
+			ai_mode: bool = Do we want to run an AI model to play against (true) or use traditional CV (false)? 
+		"""
+		self.debug = debug
+		self.ai_mode = ai_mode
+		self.vision_handler = CameraInput(device_path=input_device_path) if input_device_path is not None else CameraInput()
+		self.card_vision_handler = None
+		if self.ai_mode:
+			self.card_vision_handler = CardVisionHandler(model_path=RunConfig.model_directory)
+		else:
+			pass
+
 
 	def _take_turn(self):
-		pass
+		move = None # TODO make an enum for this
+		# Grab images of playing field
+		images = []
+		for i in range(5):
+			images.append(self.vision_handler.get_frame())
+
+		# Call out to our inference handler with game images
+		frame_to_card_type_detections = self.card_vision_handler.infer(image_batch=images)
+
+		# TODO display output card type bboxes / class overlay for debug
+		if self.debug:
+			for i,image in enumerate(images):
+				for output in frame_to_card_type_detections[i]:
+					bbox = output.bounding_box_xyxy
+					color = output.card_color
+					cv2.rectangle(image, bbox, color)
+				cv2.imshow("image", image)
+				cv2.waitKey(0)
+
+		# Determine move from outputs
+
+		# TODO Decode outputs to human readable names before printing
+
+
+		# Return resulting move
+		return move
+
 
 	def start_bot(self):
-	"""
-	Let Uno Bot loose!
-	"""
+		"""
+		Let Uno Bot loose!
+		"""
 		# TODO, create initial pipeline for processing Uno gameplay ( and listening to use for a prompt )
 		print("Starting Uno Bot!")
 
