@@ -43,7 +43,7 @@ class UnoBot:
 				for output in frame_to_card_type_detections[i]:
 					bbox = output.bounding_box_xyxy
 					color = output.card_color
-					cv2.rectangle(image, output, color)
+					cv2.rectangle(image, bbox, color)
 				cv2.imshow("image", image)
 				cv2.waitKey(0)
 

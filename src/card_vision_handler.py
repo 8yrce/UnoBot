@@ -7,6 +7,7 @@ Created: 12/9/26
 
 import sys
 from pathlib import Path
+from collections import Counter
 
 from PIL import Image
 import cv2
@@ -69,11 +70,12 @@ class CardVisionHandler:
 			image = image_batch[i]
 			for score, label, box in zip(image_result["scores"], image_result["labels"], image_result["boxes"]):
 				box = box.tolist()
+				card_color = None
 				
 				if with_color:
 					x1 = int(box[0])
-					x2 = max(0,int(box[1]))
-					y1 = int(box[2])
+					x2 = max(0,int(box[2]))
+					y1 = int(box[1])
 					y2 = max(0,int(box[3]))
 					#image_crop = image.crop((x1, y2, x2, y2))
 					image_crop = image[y1:y2, x1:x2]
@@ -98,19 +100,42 @@ class CardVisionHandler:
 
 if __name__ == "__main__":
 	import cv2
-	from src.dataclasses.run_config import RunConfig
-	model_handler = CardVisionHandler(model_path=RunConfig.model_directory)
-	
-	image = cv2.imread(RunConfig.example_image_path)
-	ground_truth_list = RunConfig.example_image_card_and_color
-	total_ground_truths = len(ground_truth_list)
-	for card_detection in model_handler.infer([image], debug=True)[0]:
-		print(card_detection)
-		to_pop = None
-		# Check against expected outputs
-		for i, (card_name,card_color)  in enumerate(ground_truth_list):
-			if card_detection.card_name == card_name and card_detection.card_color == card_color:
-				to_pop = i
-				break
-		ground_truth_list.pop(i)
-	print(f"{total_ground_truths - len(ground_truth_list)}/{total_ground_truths} tests passed for image")
+	from src.dataclasses.test_config import TestConfig
+	model_handler = CardVisionHandler(model_path=TestConfig.model_directory)
+
+	images = []
+	for image_path in TestConfig.test_image_index_to_paths.values():
+		image = cv2.imread(image_path)
+		images.append(image)
+
+	test_image_index_to_card_to_color = TestConfig.test_image_index_to_card_to_color
+	results_by_image = model_handler.infer(images, debug=True)
+	total_ground_truths = 0
+	total_matches = 0
+
+	for index, card_detections in enumerate(results_by_image):
+		expected = Counter(
+			(card_name, card_color)
+			for card_name, card_colors in test_image_index_to_card_to_color[index].items()
+			for card_color in card_colors
+		)
+		actual = Counter(
+			(card_detection.card_name, card_detection.card_color)
+			for card_detection in card_detections
+		)
+		missing = expected - actual
+		extra = actual - expected
+
+		for card_detection in card_detections:
+			print(card_detection)
+
+		matches = expected & actual
+		total_ground_truths += sum(expected.values())
+		total_matches += sum(matches.values())
+		print(f"image {index}: {sum(matches.values())}/{sum(expected.values())} detections matched")
+		if missing:
+			print(f"  missing: {dict(missing)}")
+		if extra:
+			print(f"  extra: {dict(extra)}")
+
+	print(f"{total_matches}/{total_ground_truths} detections matched across all images")
