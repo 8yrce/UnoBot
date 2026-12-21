@@ -125,7 +125,7 @@ class UnoBot:
 
 if __name__ == "__main__":
 	argument_parser = argparse.ArgumentParser(description="Play Uno with Uno Bot")
-	argument_parser.add_argument("--image-folder", default="data/test_play_images", help="Play through a folder of images instead of using a camera")
+	argument_parser.add_argument("--image-folder", default="data/test_hand_and_pile", help="Play through a folder of images instead of using a camera")
 	argument_parser.add_argument("--device", help="Camera device path ( default: first working camera )")
 	argument_parser.add_argument("--debug", action="store_true", default=False, help="Show debug output")
 	arguments = argument_parser.parse_args()
