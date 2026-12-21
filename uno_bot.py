@@ -59,14 +59,10 @@ class UnoBot:
 			for i, image in enumerate(images)
 		]
 		print(frame_to_sorted_card_detections)
-		# TODO display output card type bboxes / class overlay for debug
+		# Display card boxes for debug: green = pile, blue = hand, red = other
 		if self.debug:
-			for i,image in enumerate(images):
-				for output in frame_to_card_type_detections[i]:
-					bbox = output.bounding_box_xyxy
-					color = output.card_color
-					cv2.rectangle(image, bbox, color)
-				cv2.imshow("image", image)
+			for i, image in enumerate(images):
+				cv2.imshow("Uno Bot debug ( green pile, blue hand, red other )", self._draw_sorted_card_detections(image, frame_to_sorted_card_detections[i]))
 				cv2.waitKey(0)
 
 		# Determine move from outputs
@@ -76,6 +72,30 @@ class UnoBot:
 
 		# Return resulting move
 		return move
+
+
+	@staticmethod
+	def _draw_sorted_card_detections(image, sorted_card_detections):
+		"""
+		Copy of image with each detection boxed and labeled, colored by where it is ( BGR: green pile, blue hand, red other )
+		"""
+		debug_image = image.copy()
+		region_color_to_card_detections = [
+			((0, 255, 0), sorted_card_detections.pile_card_detections),
+			((255, 0, 0), sorted_card_detections.hand_card_detections),
+			((0, 0, 255), sorted_card_detections.other_card_detections),
+		]
+		for region_color, card_detections in region_color_to_card_detections:
+			for card_detection in card_detections:
+				x1, y1, x2, y2 = card_detection.bounding_box_xyxy
+				cv2.rectangle(debug_image, (x1, y1), (x2, y2), region_color, 2)
+				label = f"{card_detection.card_name} {card_detection.card_color} {card_detection.confidence:.2f}"
+				cv2.putText(debug_image, label, (x1, max(12, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, region_color, 1)
+
+		# Pile outline, if one was found
+		if sorted_card_detections.pile_card_corners is not None:
+			cv2.polylines(debug_image, [sorted_card_detections.pile_card_corners.astype(int)], True, (0, 255, 0), 2)
+		return debug_image
 
 
 	def start_bot(self):
@@ -105,10 +125,11 @@ class UnoBot:
 
 if __name__ == "__main__":
 	argument_parser = argparse.ArgumentParser(description="Play Uno with Uno Bot")
-	argument_parser.add_argument("--image-folder", help="Play through a folder of images instead of using a camera")
+	argument_parser.add_argument("--image-folder", default="data/test_play_images", help="Play through a folder of images instead of using a camera")
 	argument_parser.add_argument("--device", help="Camera device path ( default: first working camera )")
-	argument_parser.add_argument("--debug", action="store_true", help="Show debug output")
+	argument_parser.add_argument("--debug", action="store_true", default=False, help="Show debug output")
 	arguments = argument_parser.parse_args()
 
 	ub = UnoBot(input_device_path=arguments.device, input_image_folder_path=arguments.image_folder, debug=arguments.debug)
+	#ub = UnoBot(input_device_path=arguments.device, input_image_folder_path=arguments.image_folder, debug=True)
 	ub.start_bot()
