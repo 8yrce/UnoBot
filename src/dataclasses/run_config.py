@@ -7,4 +7,4 @@ Created: 12/9/26
 
 class RunConfig:
     # Where the best model (by validation loss) is saved
-    model_directory: str = "src/ai/models/rtdetr_v2_r18_uno_0"
+    model_directory: str = "src/training/models/rtdetr_v2_r18_uno_0"
