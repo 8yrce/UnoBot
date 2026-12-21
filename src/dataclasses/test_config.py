@@ -7,7 +7,7 @@ Created: 12/9/26
 
 class TestConfig:
     # Where the best model (by validation loss) is saved
-    model_directory: str = "src/training/models/rtdetr_v2_r18_uno_0"
+    model_directory: str = "src/ai/models/rtdetr_v2_r18_uno_0"
 
     test_image_index_to_paths: dict = {
         0: "data/uno.v1i.coco/test/600341902_jpg.rf.ea839ba9f658438a8bd7b815df948fcf.jpg", # image_index: ""
